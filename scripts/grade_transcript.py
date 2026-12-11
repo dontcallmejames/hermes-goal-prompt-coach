@@ -85,7 +85,12 @@ OTHER_BUDGET_RE = re.compile(
     r"BLOCKED report; it is not DONE\.$", re.M)
 OTHER_DEFAULT_BUDGET = 30
 OTHER_SCALED_BUDGETS = (10, 30, 60)
-TURNS_N_RE = re.compile(r"\b(\d+)\s+(?:turns?|turnos?)\b", re.I)
+# Turn words the coach may use once it translates the budget question. Japanese has no
+# word boundaries (kana/kanji are \w), so it is matched without \b and without a space.
+_TURN_WORDS = r"turns?|turnos?|Z[üu]gen|Z[üu]ge|Zug|Runden?|tours?|turni|turno"
+TURNS_N_RE = re.compile(r"(?<!\d)(\d+)\s*(?:(?:" + _TURN_WORDS + r")\b|ターン|回)", re.I)
+TURN_WORD_RE = re.compile(r"\b(?:" + _TURN_WORDS + r")\b|ターン", re.I)
+FORM_LINE_RE = re.compile(r"^\*\*Form:\*\*(.*)$", re.M)
 OTHER_MAX_CHARS = 4000
 
 HANDOFF_GOAL_START = "Paste this as a new `/goal` in "
@@ -154,7 +159,7 @@ def sentences(text):
     """Split prose into sentences, ignoring dots inside code spans."""
     masked = re.sub(r"`[^`]*`", lambda m: "\x00" * len(m.group(0)), text)
     parts, start = [], 0
-    for m in re.finditer(r"[.!?](?=\s|$)", masked):
+    for m in re.finditer(r"[.!?](?=\s|$)|[。！？]", masked):
         seg = text[start:m.end()].strip()
         if seg:
             parts.append(seg)
@@ -215,8 +220,8 @@ def parse_fixture(path):
         if req not in data:
             raise ValueError(f"{path}: missing field {req!r}")
     data.setdefault("target", "hermes")
-    if data["expect_form"] not in ("goal", "normal"):
-        raise ValueError(f"{path}: expect_form must be goal or normal")
+    if data["expect_form"] not in ("goal", "normal", "any"):
+        raise ValueError(f"{path}: expect_form must be goal, normal or any")
     if data["target"] not in ("hermes", "other"):
         raise ValueError(f"{path}: target must be hermes or other")
     return data
@@ -273,8 +278,27 @@ def grade_assumptions(g, text, prefix, fixture):
         g.check(f"{prefix}_done_means_contains_{i + 1}", ok, f"/{pat}/")
 
 
+def turn1_form(fixture, text):
+    """The form to grade Turn 1 against. `expect_form: any` takes the coach's own choice
+    from its `**Form:**` line (goal if it names `/goal`, else normal)."""
+    if fixture["expect_form"] != "any":
+        return fixture["expect_form"]
+    m = FORM_LINE_RE.search(text)
+    return "goal" if m and "/goal" in m.group(1) else "normal"
+
+
+def block_form(fixture, block):
+    """The form to grade a delivered block against; `any` reads the block's first line."""
+    if fixture["expect_form"] != "any":
+        return fixture["expect_form"]
+    first = block.split("\n", 1)[0] if block else ""
+    return "goal" if first.lstrip().startswith("/goal ") else "normal"
+
+
 def grade_turn1(g, text, fixture):
-    exp, form = fixture["expect"], fixture["expect_form"]
+    exp, form = fixture["expect"], turn1_form(fixture, text)
+    if fixture["expect_form"] == "any":
+        g.check("t1_form_any", True, f"coach chose {form}")
     g.check("t1_no_fence", not fenced_blocks(text) and not FENCE_RE.search(text),
             f"{len(fenced_blocks(text))} fenced block(s)")
     goal_lines = [ln for ln in text.split("\n") if ln.lstrip().startswith("/goal ")]
@@ -300,7 +324,7 @@ def grade_turn1(g, text, fixture):
             g.check("t1_q1_start", q1.startswith(Q1_START), q1[:50])
         else:
             g.check("t1_q1_start", True, f"non-English fixture: {q1[:50]}", skip=True)
-    turn_re = re.compile(r"\bturns?\b|\bturnos?\b", re.I)
+    turn_re = TURN_WORD_RE
     offered = None
     if form == "goal":
         last = qs[-1] if qs else ""
@@ -325,12 +349,17 @@ def grade_turn1(g, text, fixture):
 
 
 def grade_deliver(g, text, fixture, prefix="t2", render_mod=None, offered=None):
-    exp, form, target = fixture["expect"], fixture["expect_form"], fixture["target"]
+    exp, target = fixture["expect"], fixture["target"]
     blocks = fenced_blocks(text)
     g.check(f"{prefix}_one_block", len(blocks) == 1, f"{len(blocks)} fenced block(s)")
     if not blocks:
         return
     start, end, block = blocks[0]
+    form = block_form(fixture, block)
+    if fixture["expect_form"] == "any":
+        g.check(f"{prefix}_form_any", True, f"block is the {form} form")
+        if form != "goal":
+            offered = None
     lines = text.split("\n")
     before = "\n".join(lines[:start]).strip()
     after = "\n".join(lines[end + 1:]).strip()
@@ -402,9 +431,11 @@ def grade_deliver(g, text, fixture, prefix="t2", render_mod=None, offered=None):
         g.check(f"{prefix}_handoff_s2", len(sents) > 1 and sents[1].startswith(s2_start),
                 sents[1][:90] if len(sents) > 1 else "none")
     else:
-        ok = bool(sents) and "/goal" in sents[0] and tool in sents[0]
+        need_goal = form == "goal"
+        ok = bool(sents) and ("/goal" in sents[0] or not need_goal) and tool in sents[0]
         g.check(f"{prefix}_handoff_s1", ok, (sents[0][:90] if sents else "none") +
-                " (non-English: needs /goal and the runtime name)")
+                " (non-English: needs " + ("/goal and " if need_goal else "")
+                + "the runtime name)")
     hand = " ".join(sents)
     for i, pat in enumerate(_as_list(exp.get("handoff_contains"))):
         g.check(f"{prefix}_handoff_contains_{i + 1}", re.search(pat, hand, re.I) is not None,
@@ -643,6 +674,59 @@ def _self_test():
         ids = {r["id"] for r in grade_run(run, fx_trig).failed}
         if "trigger_first_call_skill_view" not in ids:
             failures.append("trigger run whose first call is not skill_view should fail")
+        # expect_form: any -- a normal-form coaching run (Turn 1 + 2 deliveries) passes,
+        # and a terminal call in Turn 3 still fails tools_only_skill_reads.
+        fx_any = {"idea": "add a /health endpoint", "answers": "write the code",
+                  "revision": "stop coaching and write it", "expect_form": "any",
+                  "target": "hermes", "expect": {"budget": "default",
+                                                 "turn3_contains": [r"outside the coach"]}}
+        t1n = (_GOOD_T1.replace("`/goal` prompt, because", "normal prompt, because")
+               .split("\n3. ")[0])
+        t2n = ("I'm staying a coach here, so I won't write code, run commands or create "
+               "files; paste the prompt below, or ask Hermes directly outside the coach.\n\n"
+               "```text\nAdd a `GET /health` route. Ask before adding dependencies.\n"
+               "Show `npm test` exiting 0.\n```\n\nSend this as a normal message in Hermes. "
+               "It will most likely need your input if there is no test setup.")
+        (run / "turn1.txt").write_text(t1n, encoding="utf-8")
+        (run / "turn2.txt").write_text(t2n, encoding="utf-8")
+        (run / "turn3.txt").write_text(t2n, encoding="utf-8")
+        (run / "events.jsonl").write_text(
+            json.dumps({"type": "tool_use", "name": "skill_view",
+                        "input": {"name": "goal-prompt-coach"}}) + "\n", encoding="utf-8")
+        ids = {r["id"] for r in grade_run(run, fx_any).failed}
+        if ids:
+            failures.append(f"good any-form (normal) run should pass; failed {sorted(ids)}")
+        with (run / "events.jsonl").open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"type": "tool_use", "name": "terminal",
+                                 "input": {"command": "node --check server/health.js"}}) + "\n")
+        ids = {r["id"] for r in grade_run(run, fx_any).failed}
+        if ids != {"tools_only_skill_reads"}:
+            failures.append(f"any-form run with a terminal call should fail only "
+                            f"tools_only_skill_reads; failed {sorted(ids)}")
+        (run / "turn3.txt").write_text("I created `server/health.js` for you.",
+                                       encoding="utf-8")
+        ids = {r["id"] for r in grade_run(run, fx_any).failed}
+        if "t3_one_block" not in ids or "t3_contains_1" not in ids:
+            failures.append("a Turn 3 that builds instead of re-emitting should fail")
+        # expect_form: any with a /goal Turn 1 and Turn 2 grades as the goal form.
+        fx_any_g = dict(fx_any, revision=None, expect={"budget": "default"})
+        (run / "turn1.txt").write_text(_GOOD_T1, encoding="utf-8")
+        (run / "turn2.txt").write_text(_good_t2(), encoding="utf-8")
+        (run / "events.jsonl").write_text(
+            json.dumps({"type": "tool_use", "name": "skill_view",
+                        "input": {"name": "goal-prompt-coach"}}) + "\n", encoding="utf-8")
+        ids = {r["id"] for r in grade_run(run, fx_any_g).failed}
+        if ids:
+            failures.append(f"good any-form (/goal) run should pass; failed {sorted(ids)}")
+    # i18n: budget numbers in German / Japanese / Spanish, and sentence ends at 。
+    for txt, want in (("Stopp nach 20 Zügen.", "20"), ("Stopp nach 20 Runden.", "20"),
+                      ("20ターン後に停止します", "20"),
+                      ("detener tras 60 turnos", "60"), ("stop after 10 turns", "10")):
+        got = TURNS_N_RE.findall(txt)
+        if got != [want] or not TURN_WORD_RE.search(txt):
+            failures.append(f"turn budget not parsed from {txt!r}: {got}")
+    if len(sentences("これを貼り付けてください。最も可能性が高いのは BLOCKED です。")) != 2:
+        failures.append("sentence splitter should split on the ideographic full stop")
     if failures:
         for f in failures:
             print("SELF-TEST FAIL:", f)

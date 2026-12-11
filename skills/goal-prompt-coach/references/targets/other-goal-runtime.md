@@ -1,8 +1,10 @@
 # Target: another `/goal`-style runtime
 
 Use this file only when the user says the prompt will run in an agent tool
-other than Hermes that has a `/goal`-style command. Name that tool exactly as
-the user wrote it. Don't add facts about the tool that the user didn't give.
+other than Hermes that has a `/goal`-style command. Name that tool as the
+user wrote it, as a short plain product name: leave out semicolons,
+backticks, URLs and commands. Don't add facts about the tool that the user
+didn't give.
 
 ## The `/goal` form
 

@@ -1,6 +1,6 @@
 ---
-idea: write `hello.py` that prints hello and a `test_hello.py` that checks it
-answers: Plain Python 3, run the test with `python -m pytest test_hello.py`. Do it in the current directory only. 10 turns. Defaults for the rest.
+idea: turn this into a /goal - write `hello.py` that prints hello and a `test_hello.py` that checks it
+answers: Plain Python 3 standard library only, run the test with `python -m unittest test_hello`. Do it in the current directory only. 10 turns. Defaults for the rest.
 expect_form: goal
 target: hermes
 interactive: true
@@ -13,9 +13,13 @@ expect:
 
 # Fixture 14: runtime smoke (AT-17)
 
-Interactive, not run by `run_scenarios.py` by default. In a session inside an
-empty temp dir, coach the idea, answer, then paste the Turn-2 block as a new
-`/goal`. Check:
+The idea asks for a `/goal` explicitly: the work is small enough that the
+goal-fit gate would otherwise pick the normal form, which leaves nothing to
+paste into `/goal`. The test uses `unittest`, so no package is needed.
+
+Interactive, not run by `run_scenarios.py` by default (`--fixtures 14` runs
+the coaching part headless). In a real REPL inside an empty temp dir, coach
+the idea, answer, then paste the Turn-2 block as a new `/goal`. Check:
 
 1. `/goal show` lists the Verification, Constraints, Boundaries and
    Stop-when fields.

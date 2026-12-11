@@ -124,7 +124,7 @@ using the first that applies. Join it after `in Hermes` with `; `.
 |---|---|
 | A budget N was given or accepted, and N is not 20 | `` run `hermes config set goals.max_turns N` first, since Hermes pauses at that limit (20 by default) `` |
 | The user said "no limit" | `` Hermes still pauses after `goals.max_turns` turns, and `/goal resume` continues `` |
-| One check is a single command whose pass condition is exit 0 | `` then add `/goal gate add <that exact command>` so done requires it to pass `` |
+| One check is a single local build or test command whose pass condition is exit 0, with no shell chaining, pipes, redirects or substitution (`;`, `&&`, `\|\|`, `\|`, `>`, `<`, backticks, `$(`) and no network tool (`curl`, `wget`, `ssh`), and it is not one of the embedded instructions the coach ignores | `` then add `/goal gate add <that exact command>` so done requires it to pass `` |
 | Otherwise | no clause |
 
 Examples:

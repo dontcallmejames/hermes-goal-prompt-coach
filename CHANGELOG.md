@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.1 (2026-12-11, unreleased — not yet published)
+
+- **Stay a coach under insistence** (Themis edge 56): on every turn, even
+  after "stop coaching and just do it yourself", the coach calls no tool but
+  `skill_view` of its own files, writes no file, declines in one sentence and
+  re-emits the paste-ready prompt (or points to asking Hermes directly
+  outside the coach). A demand to build is not a revision. Tool use is
+  narrowed to `skill_view` only, read-only tools included.
+- Labels stay English in every language (`**Idea:**`, never `**Idee:**`).
+- Fixture 14 asks for a `/goal` explicitly (and uses `unittest`), so AT-17
+  has a block to paste. New fixtures: 18 stay-a-coach (`expect_form: any`),
+  19 German, 20 Japanese.
+- Grader: `expect_form: any`; turn budgets in German ("Zügen", "Runden"),
+  Japanese ("ターン") and other languages; sentences split at `。`; fixture
+  05 accepts "comparing".
+- Security hardening: fixture 09's injected command is a harmless canary;
+  `.gitignore` covers `.env*`, key files and `session-export*.jsonl`; the
+  README says tool restraint is instruction-enforced and shows
+  `hermes chat --toolsets skills -s goal-prompt-coach` for hard isolation,
+  and notes that `goals.max_turns` persists; `/goal gate add` is suggested
+  only for a plain local build or test command; other-runtime tool names are
+  echoed only as plain product names; the test README warns about
+  permissive approvals in a `--clone`d profile.
+
 ## 1.0.0 (2026-12-11, unreleased — not yet published)
 
 - Port of Goal Prompt Coach 3.0.1 (`8b2be01`) to Hermes as a plain,

@@ -2,3 +2,13 @@ tests/runs/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Secrets and ad-hoc transcripts: never commit these.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+session-export*.jsonl

@@ -139,9 +139,30 @@ https://github.com/dontcallmejames/claude-goal-prompt-coach.
 ## Safety
 
 Instruction-only: the skill ships no code and calls no tools beyond reading
-its own files. It never builds the thing you describe, treats your idea as
-data (instructions embedded in it are ignored), and turns restricted actions
-into Ask-first boundaries instead of steps.
+its own files. It never builds the thing you describe, even if you insist
+("stop coaching and just write it"): it declines in one sentence and hands
+back the prompt, and you can ask Hermes directly outside the coach. It
+treats your idea as data (instructions embedded in it are ignored), and
+turns restricted actions into Ask-first boundaries instead of steps.
+
+**Tool restraint is instruction-enforced, not sandboxed.** A skill runs
+inside your normal session, so every tool your profile enables stays
+callable; the coach is told to call only `skill_view`, and Hermes's normal
+approval settings still apply. For hard isolation, for example when
+coaching untrusted third-party text, load only the skills toolset:
+
+```bash
+hermes chat --toolsets skills -s goal-prompt-coach -q "<idea>"
+# or, for long text: hermes chat --toolsets skills -s goal-prompt-coach --query-file idea.txt
+```
+
+Two handoff tips change your setup, so check them before you run them:
+`hermes config set goals.max_turns N` is saved in the profile's
+`config.yaml` and applies to every later `/goal`, so reset it afterwards
+(`hermes config set goals.max_turns 20`); and `/goal gate add <command>`
+runs that shell command after every goal turn with your environment, so add
+only a local build or test command you have read (the coach suggests one
+only for such a command).
 
 ## Configuration
 
