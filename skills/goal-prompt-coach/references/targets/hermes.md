@@ -88,8 +88,12 @@ stop when: also stop with that report if <N> turns pass before every check passe
      2,500 including labels;
    - whole block at most 3,800 characters.
 
-   If a draft runs over, compress it as the contract says. Never drop a
-   check or a fixed line, and say in one sentence that you compressed it.
+   The fixed headline lines take about 450 characters, so the word caps in
+   `SKILL.md` (Turn 2, step 4: numbered items at most 120 words in all)
+   are what keep the headline inside 1,900. Extra ask-first limits go in
+   `constraints:`, not the headline. If a draft runs over, compress it as
+   the contract says. Never drop a check or a fixed line, and say in one
+   sentence that you compressed it.
 6. **Evidence location:** the judge reads only the agent's last reply (about
    4,000 characters). That is why the fixed lines require the evidence in
    the final reply.

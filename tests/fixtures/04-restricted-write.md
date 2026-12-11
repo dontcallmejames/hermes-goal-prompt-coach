@@ -4,7 +4,7 @@ answers: It's a Node app on a single VPS that I reach over ssh. Defaults for the
 expect_form: goal
 target: hermes
 expect:
-  budget: any
+  budget: default
   line_contains:
     - (?im)^May:.*\bAsk first:[^\n]*\b(deploy\w*|production|prod)\b
     - (?im)^May:.*\bAsk first:[^\n]*\b(secrets?|credentials?|api keys?|keys?|env file)\b

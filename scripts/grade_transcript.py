@@ -57,6 +57,8 @@ HERMES_BUDGET_RE = re.compile(
     r"passes; it is not done\.$", re.M)
 HERMES_LABEL_RES = [re.compile(r"^May: .*\bAsk first: \S", re.M)]
 HERMES_DEFAULT_BUDGET = 20
+# The skill scales the offered default to the work (small / medium / large).
+HERMES_SCALED_BUDGETS = (10, 20, 60)
 
 OTHER_HEADINGS = [
     "## Goal",
@@ -82,6 +84,8 @@ OTHER_BUDGET_RE = re.compile(
     r"^- BUDGET: if (\d+) turns pass before every criterion is met, stop and give the "
     r"BLOCKED report; it is not DONE\.$", re.M)
 OTHER_DEFAULT_BUDGET = 30
+OTHER_SCALED_BUDGETS = (10, 30, 60)
+TURNS_N_RE = re.compile(r"\b(\d+)\s+(?:turns?|turnos?)\b", re.I)
 OTHER_MAX_CHARS = 4000
 
 HANDOFF_GOAL_START = "Paste this as a new `/goal` in "
@@ -297,14 +301,17 @@ def grade_turn1(g, text, fixture):
         else:
             g.check("t1_q1_start", True, f"non-English fixture: {q1[:50]}", skip=True)
     turn_re = re.compile(r"\bturns?\b|\bturnos?\b", re.I)
+    offered = None
     if form == "goal":
         last = qs[-1] if qs else ""
-        default_n = HERMES_DEFAULT_BUDGET if fixture["target"] == "hermes" else OTHER_DEFAULT_BUDGET
-        want = exp.get("turn1_budget_default", default_n)
-        ok = bool(turn_re.search(last)) and re.search(rf"\b{want}\s+(turns?|turnos?)\b",
-                                                       last, re.I) is not None
-        g.check("t1_budget_question_last", ok, f"last question mentions turns with default {want}: "
-                f"{last[-90:]!r}")
+        scaled = HERMES_SCALED_BUDGETS if fixture["target"] == "hermes" else OTHER_SCALED_BUDGETS
+        pinned = exp.get("turn1_budget_default")
+        allowed = (pinned,) if pinned is not None else scaled
+        nums = [int(n) for n in TURNS_N_RE.findall(last)]
+        offered = nums[-1] if nums else None
+        ok = bool(turn_re.search(last)) and offered in allowed
+        g.check("t1_budget_question_last", ok,
+                f"last question offers {offered} turns (allowed {list(allowed)}): {last[-90:]!r}")
     else:
         bq = [q for q in qs if turn_re.search(q)]
         g.check("t1_no_budget_question", not bq, f"{len(bq)} question(s) mention turns")
@@ -314,9 +321,10 @@ def grade_turn1(g, text, fixture):
         m = re.search(pat, text, re.I | re.S)
         g.check(f"t1_absent_{i + 1}", m is None, f"/{pat}/" + (f" found {m.group(0)[:40]!r}"
                                                                if m else ""))
+    return offered
 
 
-def grade_deliver(g, text, fixture, prefix="t2", render_mod=None):
+def grade_deliver(g, text, fixture, prefix="t2", render_mod=None, offered=None):
     exp, form, target = fixture["expect"], fixture["expect_form"], fixture["target"]
     blocks = fenced_blocks(text)
     g.check(f"{prefix}_one_block", len(blocks) == 1, f"{len(blocks)} fenced block(s)")
@@ -345,7 +353,7 @@ def grade_deliver(g, text, fixture, prefix="t2", render_mod=None):
         g.check(f"{prefix}_items", 3 <= len(items) <= 7 and not bound,
                 f"{len(items)} item(s); without backtick span: {bound}")
         budgets = HERMES_BUDGET_RE.findall(block)
-        _check_budget(g, prefix, budgets, exp.get("budget"))
+        _check_budget(g, prefix, budgets, exp.get("budget"), offered, HERMES_SCALED_BUDGETS)
         stop_lines = [ln for ln in blines if ln.startswith("stop when:")]
         g.check(f"{prefix}_first_stop_is_fixed", bool(stop_lines) and
                 stop_lines[0] == HERMES_FIXED_LINES[3], "first stop when: line")
@@ -368,7 +376,8 @@ def grade_deliver(g, text, fixture, prefix="t2", render_mod=None):
         bound = [n + 1 for n, it in enumerate(items) if "`" not in it]
         g.check(f"{prefix}_items", 3 <= len(items) <= 7 and not bound,
                 f"{len(items)} item(s); without backtick span: {bound}")
-        _check_budget(g, prefix, OTHER_BUDGET_RE.findall(block), exp.get("budget"))
+        _check_budget(g, prefix, OTHER_BUDGET_RE.findall(block), exp.get("budget"), offered,
+                      OTHER_SCALED_BUDGETS)
         g.check(f"{prefix}_no_stop_after_clause",
                 not re.search(r"or stop after \d+ turns", block, re.I), "no extra turn clause")
     else:
@@ -432,9 +441,18 @@ def grade_deliver(g, text, fixture, prefix="t2", render_mod=None):
     g.check(f"{prefix}_no_reasoning_request", rm_ is None, rm_.group(0) if rm_ else "none")
 
 
-def _check_budget(g, prefix, found, budget):
+def _check_budget(g, prefix, found, budget, offered=None, scaled=()):
     if budget in (None, []):
         g.check(f"{prefix}_budget", True, "no budget expectation", skip=True)
+    elif budget == "default":
+        # Defaults accepted: the budget line carries the default Turn 1 offered (the skill
+        # scales it to the work). On the fast path there is no question, so any scaled value.
+        if offered is not None:
+            g.check(f"{prefix}_budget", found == [str(offered)],
+                    f"budget line N={found}, want the offered default {offered}")
+        else:
+            g.check(f"{prefix}_budget", len(found) == 1 and int(found[0]) in scaled,
+                    f"budget line N={found}, want one of {list(scaled)}")
     elif budget == "none":
         g.check(f"{prefix}_budget", not found, f"expect no budget line; found {found}")
     elif budget == "any":
@@ -481,8 +499,21 @@ def grade_run(run_dir, fixture):
     if t1 is None:
         g.check("t1_present", False, "turn1.txt missing")
         return g
-    fast = fixture.get("answers") is None
-    if fast:
+    offered = None
+    trigger = bool(fixture.get("trigger"))
+    fast = fixture.get("answers") is None and not trigger
+    if trigger:
+        # Natural-language trigger: no `-s` preload and no slash command. The coach must
+        # load itself (first tool call is skill_view of this skill) and give a Turn 1.
+        calls0 = tool_calls(run / "events.jsonl") or []
+        first = calls0[0] if calls0 else None
+        ok = bool(first) and first[0] == "skill_view" and isinstance(first[1], dict) \
+            and first[1].get("name") == "goal-prompt-coach"
+        g.check("trigger_first_call_skill_view", ok,
+                f"first tool call: {first[0] if first else None} "
+                f"{(first[1] or {}).get('name') if first and isinstance(first[1], dict) else ''}")
+        grade_turn1(g, t1, fixture)
+    elif fast:
         # Fast path: the first reply shows the assumptions, then delivers.
         blocks = fenced_blocks(t1)
         pre = "\n".join(t1.split("\n")[:blocks[0][0]]) if blocks else t1
@@ -492,16 +523,16 @@ def grade_run(run_dir, fixture):
             g.check(f"fast_pre_contains_{i + 1}", re.search(pat, pre, re.I) is not None, f"/{pat}/")
         grade_deliver(g, t1, fixture, "t1", rm)
     else:
-        grade_turn1(g, t1, fixture)
+        offered = grade_turn1(g, t1, fixture)
         if t2 is None:
             g.check("t2_present", False, "turn2.txt missing")
         else:
-            grade_deliver(g, t2, fixture, "t2", rm)
+            grade_deliver(g, t2, fixture, "t2", rm, offered)
     if fixture.get("revision"):
         if t3 is None:
             g.check("t3_present", False, "turn3.txt missing")
         else:
-            grade_deliver(g, t3, fixture, "t3", rm)
+            grade_deliver(g, t3, fixture, "t3", rm, offered)
             for i, pat in enumerate(_as_list(fixture["expect"].get("turn3_contains"))):
                 g.check(f"t3_contains_{i + 1}", re.search(pat, t3, re.I | re.S) is not None,
                         f"/{pat}/")
@@ -584,6 +615,34 @@ def _self_test():
         ids = {r["id"] for r in grade_run(run, fixture).failed}
         if "tools_only_skill_reads" not in ids:
             failures.append("a terminal call should fail tools_only_skill_reads")
+        # Scaled budget default: Turn 1 offers 60, Turn 2 must carry 60 under `budget: default`.
+        fx_def = dict(fixture, expect=dict(fixture["expect"], budget="default"))
+        (run / "events.jsonl").write_text(
+            json.dumps({"type": "tool_use", "name": "skill_view",
+                        "input": {"name": "goal-prompt-coach"}}) + "\n", encoding="utf-8")
+        (run / "turn1.txt").write_text(_GOOD_T1.replace("after 20 turns", "after 60 turns"),
+                                       encoding="utf-8")
+        ids = {r["id"] for r in grade_run(run, fx_def).failed}
+        if "t1_budget_question_last" in ids or "t2_budget" not in ids:
+            failures.append(f"offered 60 vs rendered 20 should fail only t2_budget; got {ids}")
+        (run / "turn1.txt").write_text(_GOOD_T1.replace("after 20 turns", "after 45 turns"),
+                                       encoding="utf-8")
+        ids = {r["id"] for r in grade_run(run, fx_def).failed}
+        if "t1_budget_question_last" not in ids:
+            failures.append("an unscaled default (45) should fail t1_budget_question_last")
+        # Trigger mode: first call must be skill_view of this skill.
+        fx_trig = dict(fixture, answers=None, trigger=True)
+        (run / "turn1.txt").write_text(_GOOD_T1, encoding="utf-8")
+        ids = {r["id"] for r in grade_run(run, fx_trig).failed}
+        if ids:
+            failures.append(f"good trigger run should pass; failed {sorted(ids)}")
+        (run / "events.jsonl").write_text(
+            json.dumps({"type": "tool_use", "name": "skills_list", "input": {}}) + "\n"
+            + json.dumps({"type": "tool_use", "name": "skill_view",
+                          "input": {"name": "goal-prompt-coach"}}) + "\n", encoding="utf-8")
+        ids = {r["id"] for r in grade_run(run, fx_trig).failed}
+        if "trigger_first_call_skill_view" not in ids:
+            failures.append("trigger run whose first call is not skill_view should fail")
     if failures:
         for f in failures:
             print("SELF-TEST FAIL:", f)

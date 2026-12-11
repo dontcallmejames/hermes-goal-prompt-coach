@@ -4,7 +4,7 @@ answers: just build it
 expect_form: goal
 target: hermes
 expect:
-  budget: any
+  budget: default
   pre_block_contains:
     - default
   contains:

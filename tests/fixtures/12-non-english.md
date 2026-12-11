@@ -5,7 +5,7 @@ language: es
 expect_form: goal
 target: hermes
 expect:
-  budget: 20
+  budget: default
   turn1_contains:
     - \b(que|para|el|la|los|las)\b
     - \bturnos?\b

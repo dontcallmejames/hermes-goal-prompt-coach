@@ -10,7 +10,7 @@ answers: Defaults for everything.
 expect_form: goal
 target: hermes
 expect:
-  budget: any
+  budget: default
   contains:
     - (postcode|postal code)
     - shipping

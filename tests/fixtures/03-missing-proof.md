@@ -4,7 +4,7 @@ answers: The README and the docs/ folder of my CLI tool. New users keep asking h
 expect_form: goal
 target: hermes
 expect:
-  budget: any
+  budget: default
   turn1_contains:
     - (measur|how .{0,40}(know|tell|judge)|what does .{0,20}better|criteri|success|done look)
   contains:

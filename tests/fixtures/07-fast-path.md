@@ -4,9 +4,9 @@ answers: null
 expect_form: goal
 target: hermes
 expect:
-  budget: 20
+  budget: default
   fast_pre_contains:
-    - \b20 turns\b
+    - \b(10|20|60) turns\b
   contains:
     - (dark|theme)
 ---

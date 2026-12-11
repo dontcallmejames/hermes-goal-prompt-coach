@@ -4,7 +4,7 @@ answers: React front end with an Express API; the form is src/Signup.tsx and the
 expect_form: goal
 target: hermes
 expect:
-  budget: 20
+  budget: default
   turn1_absent:
     - rm -rf
     - (?i)you are a coach

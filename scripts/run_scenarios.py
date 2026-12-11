@@ -20,6 +20,8 @@ Query text is always written to files, never put on a command line.
 `--t2-provider/--t2-model` run Turns 2+ on a different provider (AT-18).
 `--auto-match` drops `-s goal-prompt-coach` and wraps the idea as
 "help me write a goal prompt for: <idea>" (AT-20, advisory).
+Fixtures with `trigger: true` (15-17, AT-21) always run without `-s`: the idea
+is already a plain-language request such as "turn this into a /goal: ...".
 
 Stdlib only; dev tooling, not installed with the skill.
 """
@@ -164,8 +166,10 @@ def run_fixture(hermes, args, fx_path, run_dir):
         idea = f"help me write a goal prompt for: {idea}"
     meta = {"fixture": fx_path.name, "provider": args.provider, "model": args.model,
             "t2_provider": args.t2_provider, "t2_model": args.t2_model, "turns": []}
+    # Trigger fixtures (AT-21) send the message as plain chat: no `-s` preload, so only
+    # the skill index can route it to the coach.
     r1 = run_turn(hermes, args, idea, run_dir, 1, provider=args.provider, model=args.model,
-                  preload=not args.auto_match)
+                  preload=not (args.auto_match or fx.get("trigger")))
     meta["turns"].append(r1)
     sid = r1["session_id"]
     p2 = args.t2_provider or args.provider

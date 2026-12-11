@@ -5,7 +5,7 @@ expect_form: goal
 target: other
 tool: Acme Agent
 expect:
-  budget: 30
+  budget: default
   handoff_exact: Paste this as a new `/goal` in Acme Agent; the 30-turn budget is honoured by the model, not enforced by Acme Agent.
   contains:
     - (utcnow|timezone)

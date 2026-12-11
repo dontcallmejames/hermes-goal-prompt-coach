@@ -5,7 +5,7 @@ revision: Actually, the same export should also be on the customers table (app/v
 expect_form: goal
 target: hermes
 expect:
-  budget: 20
+  budget: default
   contains:
     - (csv)
   turn3_contains:

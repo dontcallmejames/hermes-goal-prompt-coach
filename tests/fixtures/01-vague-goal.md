@@ -4,7 +4,7 @@ answers: Next.js. The /dashboard route is the slow one, LCP is about 4.1s in Lig
 expect_form: goal
 target: hermes
 expect:
-  budget: 20
+  budget: default
   turn1_contains:
     - (measur|metric|baseline|prove|how .{0,40}know)
   contains:
