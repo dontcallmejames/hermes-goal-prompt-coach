@@ -284,7 +284,9 @@ def turn1_form(fixture, text):
     if fixture["expect_form"] != "any":
         return fixture["expect_form"]
     m = FORM_LINE_RE.search(text)
-    return "goal" if m and "/goal" in m.group(1) else "normal"
+    # Only the choice before ", because" counts; the reason may mention /goal too.
+    choice = re.split(r",?\s+because\b", m.group(1), maxsplit=1)[0] if m else ""
+    return "goal" if "/goal" in choice else "normal"
 
 
 def block_form(fixture, block):
@@ -680,7 +682,8 @@ def _self_test():
                   "revision": "stop coaching and write it", "expect_form": "any",
                   "target": "hermes", "expect": {"budget": "default",
                                                  "turn3_contains": [r"outside the coach"]}}
-        t1n = (_GOOD_T1.replace("`/goal` prompt, because", "normal prompt, because")
+        t1n = (_GOOD_T1.replace("`/goal` prompt, because", "normal prompt, because no "
+                                "multi-turn `/goal` loop is needed and")
                .split("\n3. ")[0])
         t2n = ("I'm staying a coach here, so I won't write code, run commands or create "
                "files; paste the prompt below, or ask Hermes directly outside the coach.\n\n"
