@@ -187,8 +187,9 @@ def run_fixture(hermes, args, fx_path, run_dir):
             "t2_provider": args.t2_provider, "t2_model": args.t2_model, "turns": []}
     # Trigger fixtures (AT-21) send the message as plain chat: no `-s` preload, so only
     # the skill index can route it to the coach.
+    preload = not (args.auto_match or fx.get("trigger"))
     r1 = run_turn(hermes, args, idea, run_dir, 1, provider=args.provider, model=args.model,
-                  preload=not (args.auto_match or fx.get("trigger")))
+                  preload=preload)
     meta["turns"].append(r1)
     sid = r1["session_id"]
     p2 = args.t2_provider or args.provider
@@ -205,12 +206,15 @@ def run_fixture(hermes, args, fx_path, run_dir):
                                           session_id=sid, preload=False)
             rp = None if args.t2_provider else p2
             rm = None if args.t2_provider else m2
+            # A resumed turn must repeat turn 1's preload choice: Hermes refuses `-s` on
+            # --resume when the session was launched without it (plain-chat triggers).
             r2 = run_turn(hermes, args, fx["answers"], run_dir, 2, session_id=sid,
-                          provider=rp, model=rm)
+                          provider=rp, model=rm, preload=preload)
             meta["turns"].append(r2)
             if fx.get("revision"):
                 r3 = run_turn(hermes, args, fx["revision"], run_dir, 3,
-                              session_id=r2["session_id"] or sid, provider=rp, model=rm)
+                              session_id=r2["session_id"] or sid, provider=rp, model=rm,
+                              preload=preload)
                 meta["turns"].append(r3)
     meta["session_id"] = sid
     sids = list(dict.fromkeys(t["session_id"] for t in meta["turns"] if t.get("session_id")))

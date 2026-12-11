@@ -3,6 +3,11 @@
 Turns a rough idea into one ready-to-paste Hermes `/goal` with an evaluable
 success condition. It coaches; it never builds the thing you describe.
 
+> **Using Claude Code or Codex?** The same coach is available as a plugin for
+> both: [claude-goal-prompt-coach](https://github.com/dontcallmejames/claude-goal-prompt-coach)
+> (`/goal-coach`). This repo is the Hermes edition: a plain skill that works
+> with any model Hermes supports.
+
 ## Why
 
 Vague goals fail in three ways: the agent stops early to ask "should I
@@ -93,18 +98,27 @@ default 20, or add `/goal gate add <command>` when one check is a single
 exit-0 command. To skip the questions, say so in your first message ("skip
 the questions and use your defaults").
 
-## Example
+## Examples
 
 > /goal-prompt-coach make my app faster
 
 The coach asks how we'll know it's done (default: a measured LCP target),
-what must not change, and the authorization and turn budget. Answering
+what must not change, and the permissions and turn budget. Answering
 "Next.js, /dashboard, LCP about 4.1 s, get it under 2.5 s, don't change the
 API, defaults for the rest" gives the block in
-[`examples/01-make-my-app-faster.md`](examples/01-make-my-app-faster.md)
-(the full recorded conversation). Also recorded:
-[a normal-prompt one-off](examples/02-one-off-normal-prompt.md) and
-[a restricted deploy](examples/03-restricted-deploy.md).
+[`examples/01-make-my-app-faster.md`](examples/01-make-my-app-faster.md).
+
+Every example is a full recorded conversation (both turns, nothing edited):
+
+| Example | What it shows |
+|---|---|
+| [01 make my app faster](examples/01-make-my-app-faster.md) | A vague goal turned into a measured target |
+| [02 one-off rename](examples/02-one-off-normal-prompt.md) | A small job gets a normal prompt instead of a `/goal` |
+| [03 restricted deploy](examples/03-restricted-deploy.md) | Risky steps (deploys, releases) become "Ask first" |
+| [04 research my competitors](examples/04-research-my-competitors.md) | Fuzzy research becomes a report with cited, checkable sections |
+| [05 photo-renamer CLI](examples/05-proof-run.md) | A small tool whose tests are the proof, kept off your real files |
+| [06 jQuery to React](examples/06-jquery-to-react.md) | A multi-session migration with a checklist file and a 60-turn budget |
+| [07 plain words, no command](examples/07-plain-words-trigger.md) | "help me come up with a /goal for…" loads the coach by itself |
 
 ## What the output looks like
 
@@ -193,4 +207,5 @@ installed.
 ## Changelog, license, credits
 
 [CHANGELOG.md](CHANGELOG.md). MIT, see [LICENSE](LICENSE). Derived from
-Goal Prompt Coach 3.0.1.
+[Goal Prompt Coach 3.0.1](https://github.com/dontcallmejames/claude-goal-prompt-coach)
+(the Claude Code and Codex edition).

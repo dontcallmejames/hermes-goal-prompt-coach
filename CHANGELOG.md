@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (docs and test tooling only; the skill itself is unchanged)
+
+- README links the Claude Code / Codex edition
+  ([claude-goal-prompt-coach](https://github.com/dontcallmejames/claude-goal-prompt-coach)).
+- Four more recorded examples: research with cited sources (04), a small CLI
+  with tests as proof (05), a multi-session jQuery to React migration (06), and
+  asking in plain words with no slash command (07).
+- `run_scenarios.py`: a resumed turn repeats turn 1's skill-preload choice, so
+  plain-chat trigger fixtures with answers can run turn 2 (Hermes refuses `-s`
+  on `--resume` for a session launched without it).
+
 ## 1.0.1 (2026-12-11)
 
 - The assumption label `Authorization:` is now `Permissions:` (Argus SEC-05):
