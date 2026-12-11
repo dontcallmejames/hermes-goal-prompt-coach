@@ -144,7 +144,9 @@ Turn 1 rules:
 - **Language:** Write the restatement, assumptions, questions and prompt
   content in the user's language. Keep every label, fixed line and field
   prefix (`**Idea:**`, `verify:`, `stop when:` …) in English exactly as
-  written; Hermes parses them.
+  written; Hermes parses them. The authorization-and-budget question is
+  prose, so translate it too (in Spanish, for example, "turnos" for
+  turns), keeping its meaning and default budget.
 - **Declined answers:** If the user replies without answering and without
   revising the idea (for example "just do it"), apply the offered defaults,
   say so in one sentence before the block, and still don't build anything.
@@ -168,7 +170,10 @@ block and the handoff.
    "Defaults for the rest" accepts the offered budget default.
 2. Harden every success criterion with the rules in `goal-contract.md`.
 3. Render the prompt as the target file says, following the contract.
-4. Give **exactly one** fenced code block. You are estimating length by eye,
+4. Give **exactly one** fenced code block: a line with three backticks and
+   `text` opens it, the prompt goes inside, and a line with three backticks
+   closes it. Never send the prompt as bare text; before sending, check that
+   the reply has that fence. You are estimating length by eye,
    so stay inside these caps, which are counted in words because words are
    easier to count than characters:
    - the `/goal` line: one short outcome of at most 20 words, not a list of
