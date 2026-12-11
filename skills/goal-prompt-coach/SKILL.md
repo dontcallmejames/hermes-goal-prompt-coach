@@ -195,6 +195,13 @@ applied, so the user can override them.
    Paste this as a new `/goal` in Hermes; then add `/goal gate add npm test` so done requires it to pass. It will most likely stop BLOCKED if the page needs a login only you can provide.
    ```
 
+   For a normal prompt, the handoff is the target file's normal-form shape,
+   still exactly two sentences and with no optional clause:
+
+   ```text
+   Send this as a normal message in Hermes. It will most likely need your input if <the single most likely trigger>.
+   ```
+
 The Hermes `/goal` block is this skeleton, the same one `targets/hermes.md`
 defines. Fill in only the `<…>` parts and copy every other line word for
 word. For another runtime use the skeleton in `targets/other-goal-runtime.md`.

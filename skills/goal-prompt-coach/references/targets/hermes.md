@@ -130,9 +130,12 @@ Paste this as a new `/goal` in Hermes; run `hermes config set goals.max_turns 60
 Paste this as a new `/goal` in Hermes; then add `/goal gate add npm test` so done requires it to pass. It will most likely stop BLOCKED if the page needs a login only you can provide.
 ```
 
-Normal form: "Send this as a normal message in Hermes. It will most likely
-need your input if <trigger>." A normal message has no goal loop, so it
-cannot stop BLOCKED, and there is no optional clause.
+Normal form (a normal message has no goal loop, so it cannot stop BLOCKED,
+and there is no optional clause):
+
+```text
+Send this as a normal message in Hermes. It will most likely need your input if <the single most likely trigger>.
+```
 
 ## Invoking the coach in Hermes
 

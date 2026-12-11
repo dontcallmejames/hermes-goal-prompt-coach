@@ -54,8 +54,8 @@ every target shares.
    Paste this as a new `/goal` in <runtime><; one optional clause>. It will most likely stop BLOCKED if <trigger>.
    ```
 
-   For the normal form, the first sentence reads "Send this as a normal
-   message in <runtime>". The optional clause joins sentence 1 with a
+   For the normal form, the first sentence reads `Send this as a normal
+   message in <runtime>`. The optional clause joins sentence 1 with a
    semicolon. Further advice, such as resume behaviour, a second clause, a
    checklist note or a mode explanation, would be a third sentence, so leave
    it out.

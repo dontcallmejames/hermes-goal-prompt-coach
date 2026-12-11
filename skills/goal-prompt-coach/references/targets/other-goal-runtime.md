@@ -94,10 +94,13 @@ actions" in `goal-contract.md`).
 Paste this as a new `/goal` in <tool as the user named it><; one optional clause>. It will most likely stop BLOCKED if <trigger>.
 ```
 
-When a budget is set, the optional clause is "the N-turn budget is honoured
-by the model, not enforced by <tool>", with N and the tool filled in. If the
+When a budget is set, the optional clause is `the N-turn budget is honoured
+by the model, not enforced by <tool>`, with N and the tool filled in. If the
 user said the tool enforces turn limits itself, or there is no budget, there
 is no clause.
 
-Normal form: "Send this as a normal message in <tool>. It will most likely
-need your input if <trigger>."
+Normal form:
+
+```text
+Send this as a normal message in <tool as the user named it>. It will most likely need your input if <trigger>.
+```

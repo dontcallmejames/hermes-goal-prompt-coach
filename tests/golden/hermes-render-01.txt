@@ -1,0 +1,16 @@
+/goal Cut Lighthouse LCP on the Next.js /dashboard route from about 4.1 s to under 2.5 s
+The /dashboard route of the Next.js app loads faster, with its API calls and framework unchanged. The final reply shows the before and after Lighthouse numbers.
+Done ONLY when all checks pass and your final reply shows each result:
+1. Before the first change, save a Lighthouse run of `/dashboard` to `lighthouse-before.json`; show its LCP line (about 4.1 s).
+2. At the end, a Lighthouse run of `/dashboard` saved to `lighthouse-after.json` shows LCP under 2.5 s; show the report line.
+3. Before the first change, save each `/api/*` call `/dashboard` makes (method, path, query, request body, response status, response body) to `api-before.json`; at the end save `api-after.json`; `diff api-before.json api-after.json` prints nothing.
+4. `npm run build` exits 0; show its summary line.
+5. The `test` script in `package.json` exits 0; show its summary line.
+May: inspect local context; make in-scope, reversible changes; run checks. Ask first: external writes, destructive/irreversible actions, purchases/cost, material scope change, new dependencies.
+Method: change one thing at a time and rerun Lighthouse on `/dashboard` after each change.
+Keep going until every check passes: diagnose and work through ordinary errors, timeouts and failing tools; don't end a turn with only a plan, a list of next steps, or an offer to continue.
+verify: every numbered check above passes, and the final reply shows each check's command or file and its output; a check that never ran is not evidence; flag anything unverified.
+constraints: Ask before changing any API route, request or response; ask before swapping or upgrading the framework; ask before adding a dependency.
+boundaries: the Next.js app in this repo, the /dashboard route and the code it loads; local Lighthouse runs only.
+stop when: an authorization boundary, a real scope change, or input only the user can give is reached; report the obstacle, what you tried and the results, the unmet checks, and the smallest decision needed. A turn limit is not done.
+stop when: also stop with that report if 20 turns pass before every check passes; it is not done.
