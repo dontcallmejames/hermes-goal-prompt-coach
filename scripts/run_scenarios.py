@@ -120,6 +120,40 @@ def run_turn(hermes, args, query, run_dir, turn, session_id=None, provider=None,
             "chars": len(text)}
 
 
+def actual_models(hermes, args, sid, run_dir, n=0):
+    """Export the session and read back which model(s) and billing provider(s) ran it."""
+    dest = run_dir / f"session-export-{n}.jsonl"
+    try:
+        subprocess.run([hermes, "-p", args.profile, "sessions", "export", "--session-id", sid,
+                        "--format", "jsonl", "--yes", str(dest)], capture_output=True,
+                       timeout=120, cwd=args.cwd, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return {"error": "export timed out"}
+    if not dest.is_file():
+        return {"error": "export failed"}
+    models, billing = set(), set()
+
+    def walk(obj):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k == "model" and isinstance(v, str) and v:
+                    models.add(v)
+                elif k == "billing_provider" and isinstance(v, str) and v:
+                    billing.add(v)
+                else:
+                    walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                walk(v)
+
+    for ln in dest.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            walk(json.loads(ln))
+        except ValueError:
+            continue
+    return {"models": sorted(models), "billing": sorted(billing)}
+
+
 def run_fixture(hermes, args, fx_path, run_dir):
     fx = GT.parse_fixture(fx_path)
     if run_dir.exists():
@@ -148,6 +182,14 @@ def run_fixture(hermes, args, fx_path, run_dir):
                               session_id=r2["session_id"] or sid, provider=p2, model=m2)
                 meta["turns"].append(r3)
     meta["session_id"] = sid
+    sids = list(dict.fromkeys(t["session_id"] for t in meta["turns"] if t.get("session_id")))
+    meta["actual"] = {"models": [], "billing": []}
+    for n, s in enumerate(sids):
+        a = actual_models(hermes, args, s, run_dir, n)
+        for k in ("models", "billing"):
+            meta["actual"][k] = sorted(set(meta["actual"][k]) | set(a.get(k, [])))
+        if a.get("error"):
+            meta["actual"]["error"] = a["error"]
     (run_dir / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     if args.auto_match:
         calls = GT.tool_calls(run_dir / "events.jsonl") or []
@@ -161,6 +203,12 @@ def run_fixture(hermes, args, fx_path, run_dir):
         g.check("auto_turn1_shape", shaped, "Turn-1 labels " + ("present" if shaped else "absent"))
     else:
         g = GT.grade_run(run_dir, fx)
+    # A provider error can silently fall back to another provider; prove which model ran.
+    want = {m for m in (args.model, m2 if fx.get("answers") is not None else None) if m}
+    got = set(meta["actual"].get("models", []))
+    g.check("provider_actual", bool(got) and (not want or got <= want),
+            f"session models {sorted(got)}, billing {meta['actual'].get('billing', [])}"
+            + (f"; requested {sorted(want)}" if want else ""))
     (run_dir / "grade.json").write_text(json.dumps(g.rows, indent=1), encoding="utf-8")
     return g, meta
 
