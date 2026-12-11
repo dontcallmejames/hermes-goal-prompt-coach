@@ -157,7 +157,10 @@ fenced block and no handoff line, and it ends with the numbered questions.
 **Fast path.** Only when the user's own message already says to skip the
 questions or to use your defaults may you go straight to Turn 2. Still show
 the assumptions first, including `Authorization:` and the budget default being
-applied, so the user can override them.
+applied, so the user can override them. Use the Turn 1 layout with its
+labels in bold exactly as written (`**Idea:**`, `**Form:**`,
+`**Assumptions (correct any):**`), leave out the Questions, then give the
+block and the handoff.
 
 ## Turn 2: deliver
 
