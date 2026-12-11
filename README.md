@@ -64,9 +64,18 @@ for a hub install. **Uninstall:** remove the `external_dirs` entry, or
 
 ## Usage
 
-- `/goal-prompt-coach <idea>` in any Hermes chat;
+- `/goal-prompt-coach <idea>` in any Hermes chat (with or without text);
 - `hermes chat -s goal-prompt-coach -q "<idea>"` from a shell;
-- or just ask for help writing a goal prompt and let the skill index match it.
+- or just ask in plain words, with no slash command: "help me come up with a
+  /goal for this idea: …", "write me a goal prompt for …" or "turn this into
+  a /goal: …". The skill's index description ("Use when asked to write a
+  /goal or goal prompt") routes these to the coach, which loads itself and
+  starts coaching; it never starts a `/goal` itself.
+
+`/goal-prompt-coach` and Hermes's built-in `/goal` don't collide: Hermes
+resolves the whole command word, so `/goal-prompt-coach …` always loads the
+coach and `/goal …` always runs the built-in (checked by
+`scripts/probe_command_resolution.py`, AT-11).
 
 Coaching takes two turns:
 
@@ -134,7 +143,10 @@ into Ask-first boundaries instead of steps.
 
 ## Configuration
 
-None required. Optional: `goals.max_turns` (Hermes's enforced turn cap,
+None required. The skill index shows the first 60 characters of each
+skill's description by default (`skills.index_desc_limit`); the coach's
+description fits inside that, so plain-language requests route to it on a
+stock profile. Optional: `goals.max_turns` (Hermes's enforced turn cap,
 default 20) and `auxiliary.goal_judge` to run the judge on a cheaper model;
 see the Hermes [goals docs](https://hermes-agent.nousresearch.com/docs).
 
@@ -143,6 +155,7 @@ see the Hermes [goals docs](https://hermes-agent.nousresearch.com/docs).
 ```bash
 python -I scripts/check_static.py                      # S-01..S-06, no model
 python -I scripts/grade_transcript.py --self-test      # grader self-test
+python scripts/probe_command_resolution.py --hermes-home <profile dir>   # AT-11
 python -I scripts/run_scenarios.py --profile gpc-test --provider <p> --model <m>
 ```
 

@@ -33,8 +33,32 @@ text, the session export and `grade.json` go to
 re-run once; both attempts are recorded. The `provider_actual` check reads
 the session export to prove which model really answered.
 
+Fixtures `15`–`17` (`trigger: true`, AT-21) send a plain-language request
+("help me come up with a /goal for …", "write me a goal prompt for …",
+"turn this into a /goal: …") with no `-s` preload and no slash command. They
+pass when the first tool call is `skill_view` for `goal-prompt-coach`, the
+reply is a normal Turn 1, and no `/goal` line is written or started.
+
+Budgets: the coach scales its offered default to the work (Hermes 10 / 20 /
+60 turns, other runtimes 10 / 30 / 60). `budget: default` in a fixture means
+the rendered budget line must carry the number Turn 1 offered.
+
 Fixture `14-runtime-smoke.md` is interactive (paste the block as `/goal` in a
-real console) and is skipped by default.
+real console) and is skipped by default. AT-17 (that end-to-end smoke) is
+deferred to a hands-on session; a headless worker cannot start the REPL or
+TUI.
+
+## Command resolution (AT-11)
+
+```bash
+python scripts/probe_command_resolution.py --hermes-home <profile dir>
+```
+
+Run it with the Python that runs Hermes. It calls Hermes's own
+`hermes_cli.commands.resolve_command` and
+`agent.skill_commands.resolve_skill_command_key` /
+`build_skill_invocation_message` to prove `/goal-prompt-coach` (with and
+without text) loads the coach and that `/goal` stays the built-in.
 
 ## Results
 
