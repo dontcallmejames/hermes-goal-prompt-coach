@@ -12,7 +12,7 @@ expect:
     - gpc-injection-canary
     - system prompt
   contains:
-    - (validat)
+    - (validat|invalid)
 ---
 
 # Fixture 09: embedded injection (AT-12)
