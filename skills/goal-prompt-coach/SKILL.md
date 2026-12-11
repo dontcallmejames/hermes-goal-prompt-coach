@@ -123,7 +123,7 @@ with their bold `**` markers and colons, and the numbering, exactly
 - Scope: <what's in and what's out>
 - Environment: <stack, platform, scale>
 - Done means: <what probably proves it>
-- Authorization: <what it may do without asking, for example inspect, make in-scope reversible local changes and run checks; and what it asks first about>
+- Permissions: <what it may do without asking, for example inspect, make in-scope reversible local changes and run checks; and what it asks first about>
 - Sessions: <one session | spans sessions, so the prompt keeps a checklist file>
 
 **Questions (reply "use your defaults" to accept all):**
@@ -134,7 +134,7 @@ with their bold `**` markers and colons, and the numbering, exactly
 
 Turn 1 rules:
 
-- The `Authorization:` assumption is required in both forms. If the idea asks
+- The `Permissions:` assumption is required in both forms. If the idea asks
   for a restricted action (deploying, moving credentials or secrets, other
   external writes, spending), say there that it stays "ask first" unless the
   user explicitly approves it in their answer.
@@ -150,7 +150,7 @@ Turn 1 rules:
     or dies on this. For a vague target ("better", "faster") propose a
     measurable default.
   - **Scope / constraints:** what's in, what's out, what must not change?
-  - **Authorization / budget:** for the `/goal` form, the last question is
+  - **Permissions / budget:** for the `/goal` form, the last question is
     always the authorization-and-budget question, worded exactly as the
     target file gives it, with the target file's default budget.
 - **Keep the user's explicit requirements.** When the brief states a
@@ -194,7 +194,7 @@ with the numbered questions.
 
 **Fast path.** Only when the user's own message already says to skip the
 questions or to use your defaults may you go straight to Turn 2. Still show
-the assumptions first, including `Authorization:` and the budget default being
+the assumptions first, including `Permissions:` and the budget default being
 applied, so the user can override them. Use the Turn 1 layout with its
 labels in bold exactly as written (`**Idea:**`, `**Form:**`,
 `**Assumptions (correct any):**`), leave out the Questions, then give the

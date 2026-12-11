@@ -18,7 +18,7 @@ only line endings were normalized.
 > - Scope: performance work inside your app's own repo, aimed at its slowest page or action. New features, redesigns and framework swaps are out.
 > - Environment: an unknown web app that runs locally. The stack gets read from the repo (for example `package.json`), and all measuring happens on this machine.
 > - Done means: the main page's load time, measured with a named tool such as Lighthouse and saved to a file, drops by an agreed amount from a baseline taken before the first change, and the app's build and tests still pass.
-> - Authorization: it may inspect the code, make in-scope reversible local changes and run builds, tests and benchmarks. It asks first before adding dependencies, writing to anything external, deploying, changing infrastructure or spending money.
+> - Permissions: it may inspect the code, make in-scope reversible local changes and run builds, tests and benchmarks. It asks first before adding dependencies, writing to anything external, deploying, changing infrastructure or spending money.
 > - Sessions: one session.
 >
 > **Questions (reply "use your defaults" to accept all):**

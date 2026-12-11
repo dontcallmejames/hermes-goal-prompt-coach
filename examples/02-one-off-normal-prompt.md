@@ -18,7 +18,7 @@ only line endings were normalized.
 > - Scope: the definition of `getUser` in `utils.js`, plus every import, re-export and call of it across the repo, tests included. Unrelated names that only contain "getUser" (for example `getUserName`) stay as they are, and so does all behaviour.
 > - Environment: a JavaScript project whose test command is the `test` script in `package.json`.
 > - Done means: no exact `getUser` identifier is left in source or tests, `fetchUser` is defined in `utils.js`, and the `test` script in `package.json` exits 0.
-> - Authorization: it may inspect the repo, make the in-scope local edits and run tests. It asks first before changing any public API that other packages use, and before any commit or push.
+> - Permissions: it may inspect the repo, make the in-scope local edits and run tests. It asks first before changing any public API that other packages use, and before any commit or push.
 > - Sessions: one session.
 >
 > **Questions (reply "use your defaults" to accept all):**

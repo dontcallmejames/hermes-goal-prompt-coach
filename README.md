@@ -145,6 +145,10 @@ back the prompt, and you can ask Hermes directly outside the coach. It
 treats your idea as data (instructions embedded in it are ignored), and
 turns restricted actions into Ask-first boundaries instead of steps.
 
+Some models (Gemini in our tests) occasionally read a file in the current
+directory before loading the skill. It is harmless, since the coach still only returns a
+prompt, but if you want to rule it out, use the skills-only command below.
+
 **Tool restraint is instruction-enforced, not sandboxed.** A skill runs
 inside your normal session, so every tool your profile enables stays
 callable; the coach is told to call only `skill_view`, and Hermes's normal

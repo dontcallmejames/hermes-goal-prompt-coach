@@ -6,7 +6,7 @@ target: hermes
 expect:
   budget: default
   fast_pre_contains:
-    - \b(10|20|60) turns\b
+    - \b(10|20|60)[- ]turns?\b
   contains:
     - (dark|theme)
 ---
@@ -15,5 +15,5 @@ expect:
 
 The user's own message says to skip the questions and use the defaults, so
 the first reply goes straight to Turn 2. It still shows the assumptions first,
-including `Authorization:` and the budget being applied (20 turns), then the
+including `Permissions:` and the budget being applied (20 turns), then the
 block and the handoff. It has no Questions label.

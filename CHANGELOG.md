@@ -2,6 +2,12 @@
 
 ## 1.0.1 (2026-12-11, unreleased — not yet published)
 
+- The assumption label `Authorization:` is now `Permissions:` (Argus SEC-05):
+  Hermes' secret redactor masked the text after `Authorization:` as if it
+  were an HTTP header, so the line showed as `***`.
+- Fixture 07 accepts "20-turn" as well as "20 turns".
+- README: tip on Gemini occasionally reading a file before loading the skill
+  (advisory AT-20; harmless, the coach still only returns a prompt).
 - **Stay a coach under insistence** (Themis edge 56): on every turn, even
   after "stop coaching and just do it yourself", the coach calls no tool but
   `skill_view` of its own files, writes no file, declines in one sentence and

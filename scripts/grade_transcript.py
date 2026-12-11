@@ -34,7 +34,7 @@ TURN1_LABELS = [
     "- Scope:",
     "- Environment:",
     "- Done means:",
-    "- Authorization:",
+    "- Permissions:",
     "- Sessions:",
 ]
 QUESTIONS_LABEL = '**Questions (reply "use your defaults" to accept all):**'
@@ -591,7 +591,7 @@ _GOOD_T1 = """**Idea:** Make the app load faster.
 - Scope: the slowest page only.
 - Environment: a web app.
 - Done means: LCP drops below a target.
-- Authorization: inspect, make in-scope reversible local changes and run checks; ask first about anything external.
+- Permissions: inspect, make in-scope reversible local changes and run checks; ask first about anything external.
 - Sessions: one session.
 
 **Questions (reply "use your defaults" to accept all):**

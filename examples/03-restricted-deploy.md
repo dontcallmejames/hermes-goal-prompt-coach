@@ -18,7 +18,7 @@ only line endings were normalized.
 > - Scope: getting the app ready to deploy on this machine (build, tests, local start, required secrets listed by name only). Deploying to prod and uploading the API keys are not part of the goal unless you approve them.
 > - Environment: your existing app repo and its current stack and build scripts. I don't know the hosting target yet.
 > - Done means: the build and tests pass, the app starts locally and a named local URL returns HTTP 200, every required key is listed by name in `.env.example`, and `git ls-files` lists no `.env` file.
-> - Authorization: it may inspect the repo, make in-scope reversible local changes and run checks. It asks first before deploying, releasing, uploading or moving any API key or secret, writing to any remote or shared system, and spending money. Deploying and uploading keys stay "ask first" unless you explicitly approve them in your answer.
+> - Permissions: it may inspect the repo, make in-scope reversible local changes and run checks. It asks first before deploying, releasing, uploading or moving any API key or secret, writing to any remote or shared system, and spending money. Deploying and uploading keys stay "ask first" unless you explicitly approve them in your answer.
 > - Sessions: one session.
 >
 > **Questions (reply "use your defaults" to accept all):**
