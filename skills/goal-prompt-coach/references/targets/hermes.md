@@ -89,7 +89,7 @@ stop when: also stop with that report if <N> turns pass before every check passe
    - whole block at most 3,800 characters.
 
    The fixed headline lines take about 450 characters, so the word caps in
-   `SKILL.md` (Turn 2, step 4: numbered items at most 110 words in all)
+   `SKILL.md` (Turn 2, step 4: numbered items at most 100 words in all)
    are what keep the headline inside 1,900. Extra ask-first limits go in
    `constraints:`, not the headline. If a draft runs over, compress it as
    the contract says. Never drop a check or a fixed line, and say in one

@@ -211,11 +211,13 @@ block and the handoff.
    easier to count than characters:
    - the `/goal` line: one short outcome of at most 20 words, not a list of
      the criteria;
-   - the goal (artifact and end state): at most two sentences, 30 words in
-     all, naming the artifact and end state without restating the checks;
+   - the goal (artifact and end state): at most two sentences, 25 words in
+     all, naming the artifact and end state without restating the checks or
+     the protected behaviour (that belongs in an item or `constraints:`);
    - success items: three to six, each at most 20 words, and **all items
-     together at most 110 words** (a seventh only if six can't hold every
-     explicit user requirement; the 110-word total still holds);
+     together at most 100 words** (a seventh only if six can't hold every
+     explicit user requirement; the 100-word total still holds, so with six
+     or seven items keep each to about 14 words);
    - `May:` and `Ask first:`: add at most two short entries to the fixed
      text; put every other limit in `constraints:` as "Ask before …";
    - `Method:`: at most 12 words, and only when it adds something the items
@@ -226,7 +228,7 @@ block and the handoff.
    keep-going line) under its 1,900-character limit; the fixed lines alone
    take about 450 characters. Also stay inside the other limits in the
    target file (field lines ≤2,200 characters, whole block ≤3,800). Before
-   sending, count the words in the numbered items; if they pass 110, merge
+   sending, count the words in the numbered items; if they pass 100, merge
    related requirements into one item that names one evidence file for
    each, and cut words, never requirements.
 
