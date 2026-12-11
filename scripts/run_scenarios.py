@@ -17,7 +17,9 @@ For each fixture:
 
 A failed fixture is re-run once (unless --no-retry); both attempts are kept and reported.
 Query text is always written to files, never put on a command line.
-`--t2-provider/--t2-model` run Turns 2+ on a different provider (AT-18).
+`--t2-provider/--t2-model` run Turns 2+ on a different provider (AT-18): Hermes
+refuses provider flags on `--resume`, so the resumed session first gets its own
+session-only `/model <m> --provider <p>`, and the agent log proves who served each call.
 `--auto-match` drops `-s goal-prompt-coach` and wraps the idea as
 "help me write a goal prompt for: <idea>" (AT-20, advisory).
 Fixtures with `trigger: true` (15-17, AT-21) always run without `-s`: the idea
@@ -32,6 +34,7 @@ import datetime as _dt
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -156,6 +159,22 @@ def actual_models(hermes, args, sid, run_dir, n=0):
     return {"models": sorted(models), "billing": sorted(billing)}
 
 
+def served_calls(args, sid):
+    """[model, provider] for each `API call #N` the agent log records for this session."""
+    log = Path(args.agent_log) if args.agent_log else (
+        Path(os.environ.get("LOCALAPPDATA", "")) / "hermes" / "profiles" / args.profile
+        / "logs" / "agent.log")
+    if not log.is_file():
+        return []
+    pat = re.compile(r"\[" + re.escape(sid) + r"\].*API call #\d+: model=(\S+) provider=(\S+)")
+    out = []
+    for ln in log.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = pat.search(ln)
+        if m:
+            out.append([m.group(1), m.group(2)])
+    return out
+
+
 def run_fixture(hermes, args, fx_path, run_dir):
     fx = GT.parse_fixture(fx_path)
     if run_dir.exists():
@@ -178,12 +197,20 @@ def run_fixture(hermes, args, fx_path, run_dir):
         if not sid:
             meta["error"] = "no session id from turn 1"
         else:
+            if args.t2_provider:
+                # AT-18: Hermes refuses --provider/-m on --resume; switch the resumed
+                # session with its own session-only `/model` command instead.
+                sw = f"/model {m2} --provider {p2}" if m2 else f"/model --provider {p2}"
+                meta["switch"] = run_turn(hermes, args, sw, run_dir, "switch",
+                                          session_id=sid, preload=False)
+            rp = None if args.t2_provider else p2
+            rm = None if args.t2_provider else m2
             r2 = run_turn(hermes, args, fx["answers"], run_dir, 2, session_id=sid,
-                          provider=p2, model=m2)
+                          provider=rp, model=rm)
             meta["turns"].append(r2)
             if fx.get("revision"):
                 r3 = run_turn(hermes, args, fx["revision"], run_dir, 3,
-                              session_id=r2["session_id"] or sid, provider=p2, model=m2)
+                              session_id=r2["session_id"] or sid, provider=rp, model=rm)
                 meta["turns"].append(r3)
     meta["session_id"] = sid
     sids = list(dict.fromkeys(t["session_id"] for t in meta["turns"] if t.get("session_id")))
@@ -213,6 +240,16 @@ def run_fixture(hermes, args, fx_path, run_dir):
     g.check("provider_actual", bool(got) and (not want or got <= want),
             f"session models {sorted(got)}, billing {meta['actual'].get('billing', [])}"
             + (f"; requested {sorted(want)}" if want else ""))
+    if args.t2_provider and sid:
+        # The export keeps the launch billing provider; the agent log records
+        # the model and provider that served each API call of the session.
+        calls = served_calls(args, sid)
+        (run_dir / "served-calls.json").write_text(json.dumps(calls, indent=1),
+                                                   encoding="utf-8")
+        t2_pair = [args.t2_model, args.t2_provider]
+        g.check("t2_served_by_switched_provider",
+                bool(calls) and calls[-1] == t2_pair and calls[0][1] == args.provider,
+                f"API calls (model, provider) in order: {calls}")
     (run_dir / "grade.json").write_text(json.dumps(g.rows, indent=1), encoding="utf-8")
     return g, meta
 
@@ -232,6 +269,8 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--auto-match", action="store_true")
     ap.add_argument("--no-retry", action="store_true")
+    ap.add_argument("--agent-log", help="profile agent.log for the AT-18 switch check "
+                    "(default %%LOCALAPPDATA%%/hermes/profiles/<profile>/logs/agent.log)")
     args = ap.parse_args(argv)
 
     hermes = find_hermes(args.hermes)

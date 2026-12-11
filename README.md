@@ -100,9 +100,11 @@ the questions and use your defaults").
 The coach asks how we'll know it's done (default: a measured LCP target),
 what must not change, and the authorization and turn budget. Answering
 "Next.js, /dashboard, LCP about 4.1 s, get it under 2.5 s, don't change the
-API, defaults for the rest" gives a block like
-[`tests/golden/hermes-render-01.txt`](tests/golden/hermes-render-01.txt).
-More: [`examples/`](examples/).
+API, defaults for the rest" gives the block in
+[`examples/01-make-my-app-faster.md`](examples/01-make-my-app-faster.md)
+(the full recorded conversation). Also recorded:
+[a normal-prompt one-off](examples/02-one-off-normal-prompt.md) and
+[a restricted deploy](examples/03-restricted-deploy.md).
 
 ## What the output looks like
 

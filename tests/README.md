@@ -39,6 +39,13 @@ Fixtures `15`–`17` (`trigger: true`, AT-21) send a plain-language request
 pass when the first tool call is `skill_view` for `goal-prompt-coach`, the
 reply is a normal Turn 1, and no `/goal` line is written or started.
 
+AT-18 (provider switch mid-session): `--t2-provider P --t2-model M` runs
+Turn 1 on `--provider`, then sends `/model M --provider P` to the resumed
+session (session-only; Hermes refuses provider flags on `--resume`) and runs
+Turn 2+ there. The `t2_served_by_switched_provider` check reads the profile's
+`logs/agent.log` (`--agent-log` to override), which records the model and
+provider of every API call.
+
 Budgets: the coach scales its offered default to the work (Hermes 10 / 20 /
 60 turns, other runtimes 10 / 30 / 60). `budget: default` in a fixture means
 the rendered budget line must carry the number Turn 1 offered.
