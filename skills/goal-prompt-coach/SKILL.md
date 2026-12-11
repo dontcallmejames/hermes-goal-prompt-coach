@@ -111,8 +111,9 @@ Decide the form before Turn 1, and say which one you chose.
 ## Turn 1: assumptions and questions
 
 The first reply is always Turn 1, in both forms. It contains no prompt and no
-fenced block. Send it as plain Markdown in this shape, copying the labels,
-their colons and the numbering exactly:
+fenced block. Send it as plain Markdown in this shape, copying the labels
+with their bold `**` markers and colons, and the numbering, exactly
+(`**Idea:**`, never a plain `Idea:`):
 
 ```text
 **Idea:** <one-sentence restatement, so the user can catch a misread>
@@ -187,7 +188,9 @@ Turn 1 rules:
 Then stop and wait. Don't emit the prompt yet, even when the brief is long
 and detailed or ends with "turn this into a goal I can paste". Before
 sending, check: if this is your first reply about this idea, it has no
-fenced block and no handoff line, and it ends with the numbered questions.
+fenced block and no handoff line, its `**Idea:**`, `**Form:**`,
+`**Assumptions (correct any):**` and Questions labels are bold, and it ends
+with the numbered questions.
 
 **Fast path.** Only when the user's own message already says to skip the
 questions or to use your defaults may you go straight to Turn 2. Still show
