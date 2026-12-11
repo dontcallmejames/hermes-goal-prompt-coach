@@ -1,0 +1,156 @@
+# Goal Prompt Coach for Hermes
+
+Turns a rough idea into one ready-to-paste Hermes `/goal` with an evaluable
+success condition. It coaches; it never builds the thing you describe.
+
+## Why
+
+Vague goals fail in three ways: the agent stops early to ask "should I
+proceed?", it never finishes because it can't tell when it's done, or it
+declares victory on something plausible but unverified. The coach designs
+against all three: every check is bound to a command, file or number, the
+evidence has to appear in the agent's final reply, and risky requests
+(deploys, secrets, remote writes, spending) become "Ask first" boundaries.
+
+Hermes already has `/goal draft`, a one-shot drafter that asks nothing. The
+coach differs: it asks up to three questions first, hardens every check, and
+turns risky asks into Ask-first boundaries and a BLOCKED stop.
+
+## Works with any model Hermes supports
+
+The skill is plain Markdown instructions: no model names, no provider API
+fields, no tools beyond reading its own files with `skill_view`. The
+providers and models it was tested on are listed in
+[`tests/results/`](tests/results/).
+
+## Install
+
+No plugin enable step, no gateway restart and no dependencies.
+
+**From a local clone (works today):**
+
+```bash
+git clone https://github.com/dontcallmejames/hermes-goal-prompt-coach.git
+```
+
+Add the clone's `skills` directory to `skills.external_dirs` in your active
+profile's `config.yaml`:
+
+```yaml
+skills:
+  external_dirs:
+    - C:/Users/you/src/hermes-goal-prompt-coach/skills    # Windows
+    # - /home/you/src/hermes-goal-prompt-coach/skills     # Linux / macOS
+```
+
+Or copy `skills/goal-prompt-coach/` into your profile's `skills/` directory.
+
+**From GitHub (once the repo is published):**
+
+```bash
+hermes skills inspect dontcallmejames/hermes-goal-prompt-coach/skills/goal-prompt-coach
+hermes skills install dontcallmejames/hermes-goal-prompt-coach/skills/goal-prompt-coach
+# or as a tap:
+hermes skills tap add dontcallmejames/hermes-goal-prompt-coach
+```
+
+**Check:** start a new session and run `hermes skills list`;
+`goal-prompt-coach` should be listed. Then try
+`/goal-prompt-coach make my app faster`.
+
+**Update:** `git pull` in the clone, or `hermes skills update goal-prompt-coach`
+for a hub install. **Uninstall:** remove the `external_dirs` entry, or
+`hermes skills uninstall goal-prompt-coach`.
+
+## Usage
+
+- `/goal-prompt-coach <idea>` in any Hermes chat;
+- `hermes chat -s goal-prompt-coach -q "<idea>"` from a shell;
+- or just ask for help writing a goal prompt and let the skill index match it.
+
+Coaching takes two turns:
+
+1. **Turn 1:** the coach restates the idea, picks the form (`/goal` or a
+   normal prompt), lists its assumptions (scope, environment, what "done"
+   means, authorization, sessions) and asks one to three questions, each with
+   a default.
+2. **Turn 2:** you answer. "use your defaults" accepts everything, "no limit"
+   drops the turn budget, and any revision is folded in. The coach replies
+   with exactly one fenced block and a two-sentence handoff.
+
+Paste the block as a new `/goal`. The handoff may add one tip: run
+`hermes config set goals.max_turns N` first when your budget is not the
+default 20, or add `/goal gate add <command>` when one check is a single
+exit-0 command. To skip the questions, say so in your first message ("skip
+the questions and use your defaults").
+
+## Example
+
+> /goal-prompt-coach make my app faster
+
+The coach asks how we'll know it's done (default: a measured LCP target),
+what must not change, and the authorization and turn budget. Answering
+"Next.js, /dashboard, LCP about 4.1 s, get it under 2.5 s, don't change the
+API, defaults for the rest" gives a block like
+[`tests/golden/hermes-render-01.txt`](tests/golden/hermes-render-01.txt).
+More: [`examples/`](examples/).
+
+## What the output looks like
+
+```text
+/goal <one-line outcome>
+<artifact and end state>
+Done ONLY when all checks pass and your final reply shows each result:
+1. <check bound to a backticked command / file / number>
+May: ... Ask first: ...
+Keep going until every check passes: ...
+verify: ...
+constraints: ...
+boundaries: ...
+stop when: ...
+stop when: also stop with that report if <N> turns pass before every check passes; it is not done.
+```
+
+Hermes turns lines that start with `verify:`, `constraints:`, `boundaries:`
+and `stop when:` into a completion contract, and joins every other line into
+one headline. Its judge reads the headline cut to 2,000 characters, the
+contract cut to 2,500 and the agent's last reply cut to 4,000, so the coach
+keeps the headline under 1,900 characters, keeps the stops in the contract,
+and requires the evidence in the final reply.
+
+## Other runtimes
+
+Tell the coach "this will run in <tool>, which has a /goal command" and it
+renders a generic six-heading goal for that tool. For Claude Code and Codex
+there is a dedicated edition:
+https://github.com/dontcallmejames/claude-goal-prompt-coach.
+
+## Safety
+
+Instruction-only: the skill ships no code and calls no tools beyond reading
+its own files. It never builds the thing you describe, treats your idea as
+data (instructions embedded in it are ignored), and turns restricted actions
+into Ask-first boundaries instead of steps.
+
+## Configuration
+
+None required. Optional: `goals.max_turns` (Hermes's enforced turn cap,
+default 20) and `auxiliary.goal_judge` to run the judge on a cheaper model;
+see the Hermes [goals docs](https://hermes-agent.nousresearch.com/docs).
+
+## Development
+
+```bash
+python -I scripts/check_static.py                      # S-01..S-06, no model
+python -I scripts/grade_transcript.py --self-test      # grader self-test
+python -I scripts/run_scenarios.py --profile gpc-test --provider <p> --model <m>
+```
+
+See [`tests/README.md`](tests/README.md) for the live scenario runner and the
+results format. Nothing under `scripts/`, `tests/` or `examples/` is
+installed.
+
+## Changelog, license, credits
+
+[CHANGELOG.md](CHANGELOG.md). MIT, see [LICENSE](LICENSE). Derived from
+Goal Prompt Coach 3.0.1.
