@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.1 (2026-12-11, unreleased — not yet published)
+## 1.0.1 (2026-12-11)
 
 - The assumption label `Authorization:` is now `Permissions:` (Argus SEC-05):
   Hermes' secret redactor masked the text after `Authorization:` as if it
@@ -30,7 +30,7 @@
   echoed only as plain product names; the test README warns about
   permissive approvals in a `--clone`d profile.
 
-## 1.0.0 (2026-12-11, unreleased — not yet published)
+## 1.0.0 (2026-12-11, not released separately; first public release is 1.0.1)
 
 - Port of Goal Prompt Coach 3.0.1 (`8b2be01`) to Hermes as a plain,
   instruction-only skill (`skills/goal-prompt-coach/`). Provider-neutral: no
