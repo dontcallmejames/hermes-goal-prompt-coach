@@ -2,6 +2,8 @@
 
 ## Unreleased (docs and test tooling only; the skill itself is unchanged)
 
+- `plugin.json` (Agent Plugins v1 portable manifest) so the repo installs as a
+  Hermes plugin that bundles the skill (`hermes plugins validate`: passed).
 - README links the Claude Code / Codex edition
   ([claude-goal-prompt-coach](https://github.com/dontcallmejames/claude-goal-prompt-coach)).
 - Four more recorded examples: research with cited sources (04), a small CLI

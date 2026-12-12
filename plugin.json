@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "goal-prompt-coach",
+  "version": "1.0.1",
+  "description": "Coaches a rough idea into one ready-to-paste /goal prompt with a checkable finish line, proof requirements, Ask-first boundaries and a turn budget. Instruction-only skill; works with any model.",
+  "author": {
+    "name": "dontcallmejames",
+    "url": "https://github.com/dontcallmejames"
+  },
+  "homepage": "https://github.com/dontcallmejames/hermes-goal-prompt-coach",
+  "repository": "https://github.com/dontcallmejames/hermes-goal-prompt-coach",
+  "license": "MIT",
+  "keywords": [
+    "goal",
+    "prompt",
+    "coach",
+    "skill",
+    "prompt-engineering"
+  ]
+}
