@@ -30,9 +30,23 @@ providers and models it was tested on are listed in
 
 ## Install
 
-No plugin enable step, no gateway restart and no dependencies.
+Recommended, from GitHub as a skill (gives you the short `/goal-prompt-coach` command):
 
-**From a local clone (works today):**
+```bash
+hermes skills install dontcallmejames/hermes-goal-prompt-coach/skills/goal-prompt-coach
+```
+
+No plugin enable step, no gateway restart and no dependencies. Preview it first
+with `hermes skills inspect dontcallmejames/hermes-goal-prompt-coach/skills/goal-prompt-coach`,
+or add the whole repo as a tap with `hermes skills tap add dontcallmejames/hermes-goal-prompt-coach`.
+
+**As a plugin.** The repo is also a portable Agent Plugins v1 package
+(`plugin.json` plus `skills/`), so `hermes plugins install` works too. Hermes
+namespaces plugin skills, so the command becomes
+`/goal-prompt-coach:goal-prompt-coach`. Use the skill install above if you want
+the short name.
+
+**From a local clone:**
 
 ```bash
 git clone https://github.com/dontcallmejames/hermes-goal-prompt-coach.git
@@ -50,22 +64,13 @@ skills:
 
 Or copy `skills/goal-prompt-coach/` into your profile's `skills/` directory.
 
-**From GitHub (once the repo is published):**
-
-```bash
-hermes skills inspect dontcallmejames/hermes-goal-prompt-coach/skills/goal-prompt-coach
-hermes skills install dontcallmejames/hermes-goal-prompt-coach/skills/goal-prompt-coach
-# or as a tap:
-hermes skills tap add dontcallmejames/hermes-goal-prompt-coach
-```
-
 **Check:** start a new session and run `hermes skills list`;
 `goal-prompt-coach` should be listed. Then try
 `/goal-prompt-coach make my app faster`.
 
-**Update:** `git pull` in the clone, or `hermes skills update goal-prompt-coach`
-for a hub install. **Uninstall:** remove the `external_dirs` entry, or
-`hermes skills uninstall goal-prompt-coach`.
+**Update:** `hermes skills update goal-prompt-coach`, or `git pull` in a clone.
+**Uninstall:** `hermes skills uninstall goal-prompt-coach`, or remove the
+`external_dirs` entry.
 
 ## Usage
 

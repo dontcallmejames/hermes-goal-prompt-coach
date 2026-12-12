@@ -7,6 +7,8 @@
 - SKILL.md tags move from `metadata.hermes.tags` to a top-level `tags:` list.
   Agent Plugins v1 requires `metadata` to be a flat string map, and the
   plugin loader skipped the skill otherwise. Hermes reads both forms.
+- README Install leads with the GitHub skill install and explains the plugin
+  install's namespaced command.
 - README links the Claude Code / Codex edition
   ([claude-goal-prompt-coach](https://github.com/dontcallmejames/claude-goal-prompt-coach)).
 - Four more recorded examples: research with cited sources (04), a small CLI
