@@ -4,6 +4,9 @@
 
 - `plugin.json` (Agent Plugins v1 portable manifest) so the repo installs as a
   Hermes plugin that bundles the skill (`hermes plugins validate`: passed).
+- SKILL.md tags move from `metadata.hermes.tags` to a top-level `tags:` list.
+  Agent Plugins v1 requires `metadata` to be a flat string map, and the
+  plugin loader skipped the skill otherwise. Hermes reads both forms.
 - README links the Claude Code / Codex edition
   ([claude-goal-prompt-coach](https://github.com/dontcallmejames/claude-goal-prompt-coach)).
 - Four more recorded examples: research with cited sources (04), a small CLI

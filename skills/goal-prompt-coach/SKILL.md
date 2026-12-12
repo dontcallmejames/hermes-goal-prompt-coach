@@ -5,9 +5,7 @@ version: 1.0.1
 author: dontcallmejames
 license: MIT
 platforms: [linux, macos, windows]
-metadata:
-  hermes:
-    tags: [prompting, goals, coaching, planning]
+tags: [prompting, goals, coaching, planning]
 ---
 
 # Goal Prompt Coach
