@@ -1,5 +1,7 @@
 # Goal Prompt Coach for Hermes
 
+![Goal Prompt Coach: rough idea in, checkable finish line out](docs/media/banner.png)
+
 Turns a rough idea into one ready-to-paste Hermes `/goal` with an evaluable
 success condition. It coaches; it never builds the thing you describe.
 
@@ -7,6 +9,9 @@ success condition. It coaches; it never builds the thing you describe.
 > both: [claude-goal-prompt-coach](https://github.com/dontcallmejames/claude-goal-prompt-coach)
 > (`/goal-coach`). This repo is the Hermes edition: a plain skill that works
 > with any model Hermes supports.
+
+**Now on the [Hermes Marketplace](https://hermesagent.com/marketplace/goal-prompt-coach)**:
+a reviewed community plugin in the official Hermes plugin catalog.
 
 ## Why
 
@@ -40,11 +45,19 @@ No plugin enable step, no gateway restart and no dependencies. Preview it first
 with `hermes skills inspect dontcallmejames/hermes-goal-prompt-coach/skills/goal-prompt-coach`,
 or add the whole repo as a tap with `hermes skills tap add dontcallmejames/hermes-goal-prompt-coach`.
 
-**As a plugin.** The repo is also a portable Agent Plugins v1 package
-(`plugin.json` plus `skills/`), so `hermes plugins install` works too. Hermes
-namespaces plugin skills, so the command becomes
-`/goal-prompt-coach:goal-prompt-coach`. Use the skill install above if you want
-the short name.
+**From the Hermes Marketplace.** It's listed in the official plugin catalog
+([marketplace page](https://hermesagent.com/marketplace/goal-prompt-coach)), so
+you can install it by name:
+
+```bash
+hermes plugins install goal-prompt-coach
+```
+
+**As a plugin, the command name is longer.** The repo is a portable Agent Plugins v1
+package (`plugin.json` plus `skills/`). Hermes namespaces plugin skills, so a
+Marketplace or `hermes plugins install` install gives you
+`/goal-prompt-coach:goal-prompt-coach`. Asking in plain words works either way.
+Use the skill install above if you want the short name.
 
 **From a local clone:**
 

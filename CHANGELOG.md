@@ -9,6 +9,9 @@
   plugin loader skipped the skill otherwise. Hermes reads both forms.
 - README Install leads with the GitHub skill install and explains the plugin
   install's namespaced command.
+- Listed on the Hermes Marketplace (official plugin catalog, community tier).
+  README adds the Marketplace link, `hermes plugins install goal-prompt-coach`,
+  and a banner (`docs/media/banner.png`, also the catalog card image).
 - README links the Claude Code / Codex edition
   ([claude-goal-prompt-coach](https://github.com/dontcallmejames/claude-goal-prompt-coach)).
 - Four more recorded examples: research with cited sources (04), a small CLI
